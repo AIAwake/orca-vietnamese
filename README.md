@@ -1,0 +1,50 @@
+# Orca — Tiếng Việt (Vietnamese language pack)
+
+Community Vietnamese (`vi`) interface language pack for [Orca](https://github.com/stablyai/orca).
+Gói ngôn ngữ tiếng Việt (cộng đồng) cho giao diện Orca.
+
+## English
+
+- Covers 24,198 of the 24,700 interface strings of Orca 1.4.272 (98 %): settings, sidebars, editor,
+  terminal, source control, integrations, onboarding, dashboard and menus.
+- Untranslated or newer strings fall back to Orca's English automatically.
+- Orca always shows its own English text for a small set of security-sensitive dialogs
+  (plugin install/update, delete-workspace confirmations, account data, and similar). A language
+  pack cannot translate those; this is an Orca design rule, not a gap in the pack.
+- Requires Orca `>=1.4.246`. Data-only plugin: no code, no network, no permissions.
+
+### Install
+
+1. Orca → Settings → Plugins → add the community catalog, find **Tiếng Việt**, Install
+   (or `orca plugin install https://github.com/AIAwake/orca-vietnamese`).
+2. Settings → Appearance → Language → **Tiếng Việt**.
+
+### Contributing
+
+Fix wording by opening a pull request against `locales/vi.json`. Keep the key structure and
+every `{{placeholder}}` unchanged. Brand names and common developer terms (branch, commit,
+worktree, pull request) stay in English.
+
+## Tiếng Việt
+
+- Phủ 24.198 / 24.700 chuỗi giao diện của Orca 1.4.272 (98 %): cài đặt, thanh bên, trình soạn thảo,
+  terminal, quản lý mã nguồn, tích hợp, hướng dẫn ban đầu, bảng điều khiển và menu.
+- Chuỗi chưa dịch hoặc mới hơn sẽ tự hiện tiếng Anh của Orca.
+- Một số hộp thoại liên quan bảo mật (cài/cập nhật plugin, xác nhận xoá workspace, dữ liệu tài khoản…)
+  luôn hiện tiếng Anh do Orca quy định; gói ngôn ngữ không dịch được các câu này.
+- Cần Orca `>=1.4.246`. Plugin chỉ chứa dữ liệu: không có mã chạy, không mạng, không xin quyền.
+
+### Cài đặt
+
+1. Orca → Settings → Plugins → thêm danh mục cộng đồng, tìm **Tiếng Việt**, bấm Install
+   (hoặc `orca plugin install https://github.com/AIAwake/orca-vietnamese`).
+2. Settings → Appearance → Language → **Tiếng Việt**.
+
+### Đóng góp
+
+Sửa câu chữ bằng pull request vào `locales/vi.json`. Giữ nguyên cấu trúc khoá và mọi `{{placeholder}}`.
+Tên thương hiệu và thuật ngữ lập trình phổ biến (branch, commit, worktree, pull request) để tiếng Anh.
+
+## License
+
+MIT
