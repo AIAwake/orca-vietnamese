@@ -48,3 +48,8 @@ Tên thương hiệu và thuật ngữ lập trình phổ biến (branch, commit
 ## License
 
 MIT
+
+## Acknowledgements / Ghi nhận
+
+Some strings were adapted from [Miinwan/orca-vietnamese](https://github.com/Miinwan/orca-vietnamese) (MIT); see `THIRD_PARTY_NOTICES.md`.
+Một số chuỗi được điều chỉnh từ gói của Miinwan (MIT).
