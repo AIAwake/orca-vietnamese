@@ -15,8 +15,9 @@ Gói ngôn ngữ tiếng Việt (cộng đồng) cho giao diện Orca.
 
 ### Install
 
-1. Orca → Settings → Plugins → add the community catalog, find **Tiếng Việt**, Install
-   (or in a terminal: `orca plugin install AIAwake/orca-vietnamese`).
+1. In a terminal: `orca plugin catalog add AIAwake/orca-vietnamese` (approve the printed fingerprint), then
+   `orca plugin install aiawake.vietnamese`. Installed this way the pack updates itself while Orca's
+   plugin auto-update is on (a new version shows up about 12 h after it is published).
 2. Settings → Appearance → Language → **Tiếng Việt**.
 
 ### Contributing
@@ -36,8 +37,9 @@ worktree, pull request) stay in English.
 
 ### Cài đặt
 
-1. Orca → Settings → Plugins → thêm danh mục cộng đồng, tìm **Tiếng Việt**, bấm Install
-   (hoặc trong terminal: `orca plugin install AIAwake/orca-vietnamese`).
+1. Trong terminal: `orca plugin catalog add AIAwake/orca-vietnamese` (duyệt mã xác nhận được in ra), rồi
+   `orca plugin install aiawake.vietnamese`. Cài theo cách này, gói tự cập nhật khi Orca bật tự cập nhật plugin
+   (bản mới xuất hiện sau khoảng 12 giờ kể từ lúc đăng).
 2. Settings → Appearance → Language → **Tiếng Việt**.
 
 ### Đóng góp
