@@ -3,12 +3,17 @@
 
 One documented flow (run from the repo root, Python 3.9+, `gh` and `orca` on PATH, `gh` signed in):
 
+  python3 scripts/refresh.py due                    # daily precheck: exit 0 only if a newer stable Orca exists (1 = not due, 2 = error)
   python3 scripts/refresh.py status                 # latest Orca release vs. the one the pack follows
   python3 scripts/refresh.py todo [--orca X.Y.Z]    # write work/todo.json: strings to translate (new or English changed)
   ... translate work/todo.json -> work/done.json: a list of {"key": <key from todo>, "vi": <Vietnamese>} ...
   python3 scripts/refresh.py apply work/done.json   # merge, placeholder check (a mismatching string is dropped, English shows)
   python3 scripts/refresh.py check                  # placeholder + coverage check of locales/vi.json (exit 1 on a placeholder mismatch)
   python3 scripts/refresh.py release --push         # bump patch, commit, tag vX.Y.Z, catalog entry, validate, push
+  python3 scripts/refresh.py release --hold-catalog # same but stop after the tag: no catalog entry, nothing pushed (publish later)
+  python3 scripts/refresh.py scan [range]           # private-data scan (secrets, personal email, internal paths/hosts, author identity); exit 4 on a hit
+  python3 scripts/refresh.py push [--tag X.Y.Z]     # scan, then push main (+tag); every push in this script scans first
+  python3 scripts/refresh.py publish --push         # catalog entry for the tag of the current version, validate, push main + tag
 
 `todo` and `apply` never touch git. `apply` drops (never writes) a string whose placeholders differ from the English; `release` refuses when a placeholder mismatch remains, when the tree has other changes,
 or when the catalog does not validate. Orca machines pick the release up on their own (catalog auto-update, ~12 h hold).
@@ -34,6 +39,58 @@ def sh(*a, check=True, cwd=ROOT) -> str:
     if check and r.returncode:
         sys.exit(f"FAILED {' '.join(a[:3])}: {r.stderr.strip()[:400]}")
     return r.stdout
+
+
+OK_AUTHOR = "AIAwake <noreply@users.noreply.github.com>"
+OK_EMAIL_DOMAINS = {"example.com", "example.org", "stably.ai", "users.noreply.github.com"}
+LEAKS = [  # (name, regex) matched against every ADDED line and every author/committer line of what is about to be pushed
+    ("secret: private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("secret: GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})")),
+    ("secret: API key", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})")),
+    ("secret: assigned credential", re.compile(r"(?i)\b(?:api[_-]?key|secret|token|password|passwd)\b\"?\s*[:=]\s*\"?[A-Za-z0-9_\-+/=]{20,}")),
+    ("secret: bearer/JWT", re.compile(r"(?i)bearer\s+[A-Za-z0-9._-]{20,}|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("internal path", re.compile("(?:/" + "Users/[A-Za-z0-9._-]+|/ho" + "me/[A-Za-z0-9._-]+|[A-Za-z]:[\\\\/]+Us" + "ers[\\\\/]|APP" + "SHOPIFY|\\.aw" + "ake\\b|/pri" + "vate/tmp|/Vol" + "umes/)")),
+    ("internal host", re.compile("(?i)\\b[\\w-]+\\.(?:lo" + "cal|lan|internal)\\b|\\b(?:mac-" + "mini|ust" + "amps|awake" + "dev)[\\w.-]*|" + r"\b(?:192\.168|10\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b")),
+]
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+
+
+def scan_range(rev_range: str) -> list:
+    """Private-data scan of everything a push would publish (`rev_range`, e.g. origin/main..HEAD, plus the tag commit).
+    Returns a list of 'what @ where' hits (values are never printed)."""
+    hits = []
+    out = sh("git", "log", "-p", "-U0", "--no-color", "--format=@@COMMIT %h%n@@IDENT %an <%ae> | %cn <%ce>", rev_range)
+    commit = "?"
+    for line in out.splitlines():
+        if line.startswith("@@COMMIT "):
+            commit = line[9:]
+        elif line.startswith("@@IDENT "):
+            for ident in line[8:].split(" | "):
+                if ident != OK_AUTHOR:
+                    hits.append(f"author identity not {OK_AUTHOR} @ {commit}")
+        elif line.startswith("+") and not line.startswith("+++"):
+            for name, rx in LEAKS:
+                if rx.search(line):
+                    hits.append(f"{name} @ {commit}: {line[:40].strip()[:24]}...")
+            for m in EMAIL.finditer(line):
+                if m.group(1).lower() not in OK_EMAIL_DOMAINS:
+                    hits.append(f"email @ {commit}")
+    return sorted(set(hits))
+
+
+def refuse_on_leak(rev_range: str):
+    hits = scan_range(rev_range)
+    if hits:
+        print("PRIVATE-DATA SCAN: refusing to push")
+        for h in hits[:40]:
+            print("  -", h)
+        sys.exit(4)
+    print(f"private-data scan clean for {rev_range}")
+
+
+def push_range() -> str:
+    base = sh("git", "rev-parse", "--verify", "-q", "origin/main", check=False).strip()
+    return f"{base}..HEAD" if base else "HEAD"
 
 
 def flat(o, p=()):
@@ -67,18 +124,45 @@ def vkey(v: str):
     return tuple(int(x) for x in re.findall(r"\d+", v.split("+")[0].split("-")[0]))
 
 
+PLURAL = re.compile(r"_(zero|one|two|few|many|other)$")
+
+
+def ph(s) -> list:
+    return sorted(PH.findall(s))
+
+
 def problems(en: dict, vi: dict) -> dict:
+    """missing: key absent from vi (English shows). placeholder: vi placeholders differ from the English.
+    A base key whose English has `_other` siblings is a legacy fallback (its English may use {{value0}});
+    the app may pass `count`, so the base key may match either its own English or its `_other` sibling."""
     vmap = dict(flat(vi))
-    res = {"missing": [], "placeholder": [], "extra": []}
     emap = dict(flat(en))
+    res = {"missing": [], "placeholder": [], "extra": []}
     for p, s in emap.items():
         v = vmap.get(p)
         if v is None:
             res["missing"].append(SEP.join(p))
-        elif not isinstance(v, str) or sorted(PH.findall(s)) != sorted(PH.findall(v)):
+            continue
+        ok = [ph(s)]
+        if not PLURAL.search(p[-1]) and p[:-1] + (p[-1] + "_other",) in emap:
+            ok.append(ph(emap[p[:-1] + (p[-1] + "_other",)]))
+        if not isinstance(v, str) or ph(v) not in ok:
             res["placeholder"].append(SEP.join(p))
     res["extra"] = [SEP.join(p) for p in vmap if p not in emap]
     return res
+
+
+def cmd_due(a):
+    """Cheap daily precheck: exit 0 only when a newer STABLE Orca release exists than the one the pack covers."""
+    rel = json.loads(sh("gh", "api", "repos/stablyai/orca/releases?per_page=30"))
+    stable = [r["tag_name"].lstrip("v") for r in rel if not r.get("prerelease") and not r.get("draft")
+              and re.fullmatch(r"v?\d+\.\d+\.\d+", r["tag_name"])]
+    if not stable:
+        print("no stable release found")
+        return 2
+    new, cur = max(stable, key=vkey), meta()["orcaVersion"]
+    print(f"pack follows {cur}, newest stable Orca {new}: " + ("DUE" if vkey(new) > vkey(cur) else "not due"))
+    return 0 if vkey(new) > vkey(cur) else 1
 
 
 def cmd_status(a):
@@ -139,6 +223,21 @@ def cmd_check(a):
     return 1 if pr["placeholder"] else 0
 
 
+def cmd_scan(a):
+    hits = scan_range(a.range or push_range())
+    print("clean" if not hits else "\n".join(hits))
+    return 4 if hits else 0
+
+
+def cmd_push(a):
+    """Scan, then push main (and an optional tag) to origin. The only push path a worker should use."""
+    sh("git", "fetch", "-q", "origin", "main", check=False)
+    refuse_on_leak(push_range())
+    sh("git", "push", "-q", "origin", "main", *([f"v{a.tag}"] if a.tag else []))
+    print("pushed")
+    return 0
+
+
 def bump(v: str) -> str:
     x = v.split(".")
     x[-1] = str(int(x[-1]) + 1)
@@ -159,8 +258,20 @@ def cmd_release(a):
     sh("git", "add", "locales/vi.json", "scripts/orca-source.json", "orca-plugin.json")
     sh("git", "commit", "-q", "-m", f"release: {ver} (Orca {meta()['orcaVersion']})")
     sh("git", "tag", "-a", f"v{ver}", "-m", f"v{ver}")
-    ent = json.loads(sh("orca", "plugin", "release-entry", ".", "--json"))["result"]["entry"]
+    if a.hold_catalog:
+        print(f"tagged v{ver} locally; catalog untouched, nothing pushed. Later, from main with this commit merged: publish --push")
+        return 0
+    return cmd_publish(a)
+
+
+def cmd_publish(a):
+    ver = json.loads(MANIFEST.read_text(encoding="utf-8"))["version"]
+    if sh("git", "rev-parse", f"v{ver}^{{commit}}", check=False).strip() != sh("git", "rev-parse", "HEAD").strip():
+        sys.exit(f"HEAD is not the commit tagged v{ver}")
     cat = json.loads(CATALOG.read_text(encoding="utf-8"))
+    if any(r["version"] == ver for r in cat["plugins"][0]["releases"]):
+        sys.exit(f"{ver} is already in the catalog")
+    ent = json.loads(sh("orca", "plugin", "release-entry", ".", "--json"))["result"]["entry"]
     p = cat["plugins"][0]
     p["source"]["ref"] = f"refs/tags/v{ver}"
     p["releases"].insert(0, ent)
@@ -168,8 +279,10 @@ def cmd_release(a):
     sh("orca", "plugin", "validate", "orca-catalog.json")
     sh("git", "add", "orca-catalog.json")
     sh("git", "commit", "-q", "-m", f"catalog: add {ver}")
-    print(f"released {ver}: commit {ent['commit'][:10]}, hash {ent['contentHash'][:12]}")
+    print(f"published {ver}: commit {ent['commit'][:10]}, hash {ent['contentHash'][:12]}")
     if a.push:
+        sh("git", "fetch", "-q", "origin", "main", check=False)
+        refuse_on_leak(push_range())
         sh("git", "push", "-q", "origin", "main", f"v{ver}")
         print("pushed main + tag; machines with catalog auto-update move to it about 12 h after they first see it")
     else:
@@ -181,12 +294,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("status")
+    sp.add_parser("due")
     t = sp.add_parser("todo"); t.add_argument("--orca")
     p = sp.add_parser("apply"); p.add_argument("file")
     sp.add_parser("check")
-    r = sp.add_parser("release"); r.add_argument("--push", action="store_true")
+    sc = sp.add_parser("scan"); sc.add_argument("range", nargs="?", help="git rev range to scan, default origin/main..HEAD")
+    pu = sp.add_parser("push"); pu.add_argument("--tag", help="also push this tag (its commit is scanned too)")
+    r = sp.add_parser("release"); r.add_argument("--push", action="store_true"); r.add_argument("--hold-catalog", action="store_true")
+    q = sp.add_parser("publish"); q.add_argument("--push", action="store_true")
     a = ap.parse_args()
-    return {"status": cmd_status, "todo": cmd_todo, "apply": cmd_apply, "check": cmd_check, "release": cmd_release}[a.cmd](a)
+    return {"status": cmd_status, "due": cmd_due, "todo": cmd_todo, "apply": cmd_apply, "check": cmd_check, "scan": cmd_scan, "push": cmd_push, "release": cmd_release, "publish": cmd_publish}[a.cmd](a)
 
 
 if __name__ == "__main__":
