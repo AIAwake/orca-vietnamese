@@ -71,15 +71,20 @@ def scan_range(rev_range: str) -> list:
         elif line.startswith("+") and not line.startswith("+++"):
             for name, rx in LEAKS:
                 if rx.search(line):
-                    hits.append(f"{name} @ {commit}: {line[:40].strip()[:24]}...")
+                    hits.append(f"{name} @ {commit}")
             for m in EMAIL.finditer(line):
                 if m.group(1).lower() not in OK_EMAIL_DOMAINS:
                     hits.append(f"email @ {commit}")
     return sorted(set(hits))
 
 
-def refuse_on_leak(rev_range: str):
-    hits = scan_range(rev_range)
+def tag_hits(tag: str) -> list:
+    who = sh("git", "for-each-ref", f"refs/tags/{tag}", "--format=%(taggername) %(taggeremail)").strip()
+    return [] if who == "AIAwake <noreply@users.noreply.github.com>" else [f"tagger identity of {tag} is not AIAwake noreply"]
+
+
+def refuse_on_leak(rev_range: str, tags=()):
+    hits = scan_range(rev_range) + [h for t in tags for h in tag_hits(t)]
     if hits:
         print("PRIVATE-DATA SCAN: refusing to push")
         for h in hits[:40]:
@@ -232,8 +237,9 @@ def cmd_scan(a):
 def cmd_push(a):
     """Scan, then push main (and an optional tag) to origin. The only push path a worker should use."""
     sh("git", "fetch", "-q", "origin", "main", check=False)
-    refuse_on_leak(push_range())
-    sh("git", "push", "-q", "origin", "main", *([f"v{a.tag}"] if a.tag else []))
+    tags = [f"v{a.tag}"] if a.tag else []
+    refuse_on_leak(push_range(), tags)
+    sh("git", "push", "-q", "origin", "main", *tags)
     print("pushed")
     return 0
 
@@ -282,7 +288,7 @@ def cmd_publish(a):
     print(f"published {ver}: commit {ent['commit'][:10]}, hash {ent['contentHash'][:12]}")
     if a.push:
         sh("git", "fetch", "-q", "origin", "main", check=False)
-        refuse_on_leak(push_range())
+        refuse_on_leak(push_range(), [f"v{ver}"])
         sh("git", "push", "-q", "origin", "main", f"v{ver}")
         print("pushed main + tag; machines with catalog auto-update move to it about 12 h after they first see it")
     else:
