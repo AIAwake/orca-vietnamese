@@ -5,7 +5,7 @@ Gói ngôn ngữ tiếng Việt (cộng đồng) cho giao diện Orca.
 
 ## English
 
-- Covers all 28,568 interface strings of Orca 1.4.311 (100 %): settings, sidebars, editor,
+- Covers the interface strings of Orca 1.4.318 (24,006 of the 24,007 keys found in the app; 30,103 entries in total, including plural forms and older keys): settings, sidebars, editor,
   terminal, source control, integrations, onboarding, dashboard and menus.
 - Untranslated or newer strings fall back to Orca's English automatically.
 - Orca always shows its own English text for a small set of security-sensitive dialogs
@@ -16,7 +16,7 @@ Gói ngôn ngữ tiếng Việt (cộng đồng) cho giao diện Orca.
 ### Install
 
 1. Orca → Settings → Plugins → add the community catalog, find **Tiếng Việt**, Install
-   (or `orca plugin install https://github.com/AIAwake/orca-vietnamese`).
+   (or in a terminal: `orca plugin install AIAwake/orca-vietnamese`).
 2. Settings → Appearance → Language → **Tiếng Việt**.
 
 ### Contributing
@@ -27,7 +27,7 @@ worktree, pull request) stay in English.
 
 ## Tiếng Việt
 
-- Phủ 28.568 / 28.568 chuỗi giao diện của Orca 1.4.311 (100 %): cài đặt, thanh bên, trình soạn thảo,
+- Phủ chuỗi giao diện của Orca 1.4.318 (24.006 / 24.007 khóa tìm thấy trong ứng dụng; tổng 30.103 mục, gồm cả dạng số nhiều và khóa cũ): cài đặt, thanh bên, trình soạn thảo,
   terminal, quản lý mã nguồn, tích hợp, hướng dẫn ban đầu, bảng điều khiển và menu.
 - Chuỗi chưa dịch hoặc mới hơn sẽ tự hiện tiếng Anh của Orca.
 - Một số hộp thoại liên quan bảo mật (cài/cập nhật plugin, xác nhận xoá workspace, dữ liệu tài khoản…)
@@ -37,7 +37,7 @@ worktree, pull request) stay in English.
 ### Cài đặt
 
 1. Orca → Settings → Plugins → thêm danh mục cộng đồng, tìm **Tiếng Việt**, bấm Install
-   (hoặc `orca plugin install https://github.com/AIAwake/orca-vietnamese`).
+   (hoặc trong terminal: `orca plugin install AIAwake/orca-vietnamese`).
 2. Settings → Appearance → Language → **Tiếng Việt**.
 
 ### Đóng góp
