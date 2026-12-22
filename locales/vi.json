@@ -8204,7 +8204,7 @@
               "checking": "Đang kiểm tra…",
               "description": "Không bắt buộc, dùng để ghi đè. Nếu để trống, Orca sử dụng key OpenCode đã lưu khi bạn chạy /connect, sau đó đến OPENCODE_API_KEY.",
               "help": "Dùng cho mức sử dụng OpenCode Go trên thanh trạng thái. Cookie phiên bên dưới chỉ cần thiết cho tài khoản console cũ (OpenCode Black).",
-              "label": "OpenCode Go API key",
+              "label": "API key OpenCode Go",
               "placeholder": "Để trống để dùng key do /connect lưu hoặc OPENCODE_API_KEY",
               "unavailable": "Trạng thái không khả dụng"
             }
@@ -29594,7 +29594,7 @@
       "chatChoiceDescription": "Chọn mở từng agent dưới dạng chat hay trong CLI của agent đó.",
       "chatChoiceTitle": "Mở dưới dạng chat hoặc CLI",
       "chatCommandTerminalOnly": "Cài đặt Command chỉ áp dụng khi {{agent}} mở trong CLI. Chat khởi chạy {{agent}} bằng {{command}}.",
-      "chatRuntime": "Chat runtime",
+      "chatRuntime": "Môi trường chạy chat",
       "chatUnavailableOnWindows": "{{value0}} Chat chưa khả dụng trên Windows, nên {{value0}} sẽ mở trong terminal trên host này. Chat trên host macOS hoặc Linux vẫn hoạt động bình thường.",
       "choiceChipRemove": "Xóa {{flag}}",
       "choiceChipTooltip": "Do {{choice}} thêm. Xóa để dùng mặc định.",
