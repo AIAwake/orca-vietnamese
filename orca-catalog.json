@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/schemas/plugins/orca-catalog.v2.schema.json",
+  "catalogVersion": 2,
+  "name": "AIAwake Plugins",
+  "owner": "AIAwake",
+  "plugins": [
+    {
+      "id": "aiawake.vietnamese",
+      "ownerId": 218812377,
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/AIAwake/orca-vietnamese.git",
+        "ref": "refs/tags/v1.2.0"
+      },
+      "description": "Vietnamese (Tiếng Việt) interface language pack for Orca.",
+      "categories": [
+        "languages"
+      ],
+      "releases": [
+        {
+          "version": "1.2.0",
+          "commit": "a3a1989ad9ccb968c86cf626678311b83f1f0c66",
+          "contentHash": "211777f350cecbf19b1837cfa66e2b9a0b04d0244bf6ec8f9eed9ff9acccdd06",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Tiếng Việt",
+          "contributes": [
+            {
+              "kind": "languagePacks",
+              "name": "vi"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
