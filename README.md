@@ -5,7 +5,7 @@ Gói ngôn ngữ tiếng Việt (cộng đồng) cho giao diện Orca.
 
 ## English
 
-- Covers 26,810 of the 26,811 interface strings of Orca 1.4.300 (99.99 %): settings, sidebars, editor,
+- Covers all 28,568 interface strings of Orca 1.4.311 (100 %): settings, sidebars, editor,
   terminal, source control, integrations, onboarding, dashboard and menus.
 - Untranslated or newer strings fall back to Orca's English automatically.
 - Orca always shows its own English text for a small set of security-sensitive dialogs
@@ -27,7 +27,7 @@ worktree, pull request) stay in English.
 
 ## Tiếng Việt
 
-- Phủ 26.810 / 26.811 chuỗi giao diện của Orca 1.4.300 (99,99 %): cài đặt, thanh bên, trình soạn thảo,
+- Phủ 28.568 / 28.568 chuỗi giao diện của Orca 1.4.311 (100 %): cài đặt, thanh bên, trình soạn thảo,
   terminal, quản lý mã nguồn, tích hợp, hướng dẫn ban đầu, bảng điều khiển và menu.
 - Chuỗi chưa dịch hoặc mới hơn sẽ tự hiện tiếng Anh của Orca.
 - Một số hộp thoại liên quan bảo mật (cài/cập nhật plugin, xác nhận xoá workspace, dữ liệu tài khoản…)

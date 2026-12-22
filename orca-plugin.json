@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "vietnamese",
   "name": "Tiếng Việt",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Vietnamese (Tiếng Việt) interface language pack for Orca. Giao diện Orca bằng tiếng Việt.",
   "license": "MIT",
   "repository": "https://github.com/AIAwake/orca-vietnamese",
