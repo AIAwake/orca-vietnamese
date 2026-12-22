@@ -2,15 +2,21 @@
   "manifestVersion": 2,
   "id": "vietnamese",
   "name": "Tiếng Việt",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Vietnamese (Tiếng Việt) interface language pack for Orca. Giao diện Orca bằng tiếng Việt.",
   "license": "MIT",
   "repository": "https://github.com/AIAwake/orca-vietnamese",
-  "engines": { "orca": ">=1.4.246" },
+  "engines": {
+    "orca": ">=1.4.246"
+  },
   "execution": "data",
   "contributes": {
     "languagePacks": [
-      { "locale": "vi", "path": "locales/vi.json", "displayName": "Tiếng Việt" }
+      {
+        "locale": "vi",
+        "path": "locales/vi.json",
+        "displayName": "Tiếng Việt"
+      }
     ]
   }
 }
