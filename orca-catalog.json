@@ -10,13 +10,27 @@
       "source": {
         "kind": "git",
         "url": "https://github.com/AIAwake/orca-vietnamese.git",
-        "ref": "refs/tags/v1.2.1"
+        "ref": "refs/tags/v1.2.2"
       },
       "description": "Vietnamese (Tiếng Việt) interface language pack for Orca.",
       "categories": [
         "languages"
       ],
       "releases": [
+        {
+          "version": "1.2.2",
+          "commit": "ce396a9f4defc37d8dc3f4dfcb04b0ee58cce755",
+          "contentHash": "c388b9f5eaae87a873a2b22145e385b17a2605fa3e04ebb270bb4fe6bb9b1b73",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Tiếng Việt",
+          "contributes": [
+            {
+              "kind": "languagePacks",
+              "name": "vi"
+            }
+          ]
+        },
         {
           "version": "1.2.1",
           "commit": "3634248c3f765c9bdab6e14053bb707f59ff9849",
